@@ -1,0 +1,70 @@
+---
+title: "SandboxPlease"
+description: "Run VibeKit sandboxes through SandboxPlease"
+---
+
+## Setup
+
+Requires Node.js 20 or later.
+
+```bash
+npm install @vibe-kit/sdk @vibe-kit/sandboxplease
+```
+
+Set `SANDBOXPLEASE_API_KEY` to a [SandboxPlease API key](https://sandboxplease.com/settings/keys).
+SandboxPlease supports pay-as-you-go credits or your own sandbox provider keys.
+
+```typescript
+import { VibeKit } from "@vibe-kit/sdk";
+import { createSandboxPleaseProvider } from "@vibe-kit/sandboxplease";
+
+const provider = createSandboxPleaseProvider({
+  template: "your-registry/your-agent-image:tag",
+  provider: { require: ["ports", "pause", "streaming_exec"] },
+  timeout: 900,
+});
+
+const vibeKit = new VibeKit().withSandbox(provider);
+```
+
+Choose a template with the CLI for your configured agent. Set VibeKit's working
+directory with `withWorkingDirectory` if the sandbox user needs a path it can
+already write to.
+
+## Configuration
+
+- `apiKey` overrides `SANDBOXPLEASE_API_KEY`.
+- `sandbox` selects `auto`, a provider, or a provider and size.
+- `size` sets the sandbox size.
+- `template` accepts a SandboxPlease template or public container image. Shell
+  commands can use the default SandboxPlease base image.
+- `provider` passes routing preferences such as `sort`, `order`, `only`,
+  `require`, and `allow_fallbacks`.
+- `timeout` and `idleTimeout` set lifetime limits in seconds.
+
+## Run commands directly
+
+```typescript
+const provider = createSandboxPleaseProvider({
+  size: "small",
+  provider: { require: ["ports", "streaming_exec"] },
+  timeout: 180,
+});
+
+const sandbox = await provider.create();
+try {
+  await sandbox.commands.run("echo 'Hello from SandboxPlease'", {
+    onStdout: (chunk) => process.stdout.write(chunk),
+  });
+  const result = await sandbox.commands.run("uname -a");
+  console.log(result.stdout);
+  console.log(await sandbox.getHost(3000));
+} finally {
+  await sandbox.kill();
+}
+```
+
+`getHost` returns the public URL for a port. Use `provider.require` to select
+runtimes that support ports, pause and resume, or streamed command output.
+`commands.run` supports foreground commands with streaming callbacks. Background
+execution requests return an error.
