@@ -52,3 +52,6 @@ export const skipIntegrationTest = () => {
 
   return false;
 };
+
+export const skipIfNoSandboxPleaseKeys = () =>
+  skipIfNoAPIKeys(["SANDBOXPLEASE_API_KEY"]);
