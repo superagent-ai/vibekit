@@ -62,6 +62,7 @@
               "supported-sandboxes/cloudflare",
               "supported-sandboxes/daytona",
               "supported-sandboxes/e2b",
+              "supported-sandboxes/floo",
               "supported-sandboxes/flyio",
               "supported-sandboxes/modal",
               "supported-sandboxes/northflank"
