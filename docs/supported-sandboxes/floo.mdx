@@ -1,0 +1,67 @@
+---
+title: 'Floo'
+description: 'Configure VibeKit with a Floo sandbox'
+---
+
+Floo runs isolated code-execution sandboxes through its API: a sandbox's files need no machine, and a micro-VM attaches only while a command runs. You can read more about it [here](https://getfloo.com).
+
+## Installation
+
+First, install the Floo provider package:
+
+```bash
+npm install @vibe-kit/floo
+```
+
+## How to use
+
+To use Floo with VibeKit, you need to configure Floo when creating a new VibeKit instance. You can get your API key from Floo.
+
+### Using the provider directly
+
+```typescript
+import { VibeKit } from "@vibe-kit/sdk";
+import { createFlooProvider } from "@vibe-kit/floo";
+
+const flooProvider = createFlooProvider({
+  apiKey: process.env.FLOO_KEY!,
+  image: "superagentai/vibekit-claude:1.0", // Optional custom image
+});
+
+const vibeKit = new VibeKit()
+  .withAgent({
+    type: "claude",
+    provider: "anthropic",
+    apiKey: process.env.ANTHROPIC_API_KEY!,
+    model: "claude-sonnet-4-20250514",
+  })
+  .withSandbox(flooProvider);
+
+// Generate code
+const result = await vibeKit.generateCode({ 
+  prompt: "Create a simple web server", 
+  mode: "ask" 
+});
+
+// Get host URL (if applicable)
+const host = await vibeKit.getHost(3000);
+
+// Clean up
+await vibeKit.kill();
+```
+
+## ENV variables and secrets
+
+You can use environment variables for your Floo configuration:
+
+```bash
+FLOO_KEY=<your-floo-api-key>
+```
+
+Then reference them in your code:
+
+```typescript
+const flooProvider = createFlooProvider({
+  apiKey: process.env.FLOO_KEY!,
+});
+```
